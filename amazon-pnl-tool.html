@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Akaya Amazon P&amp;L Analyzer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+:root{--bg:#f5f2ea;--card:#fffdf8;--ink:#1c2826;--mut:#6b7672;--line:#ddd7c8;--acc:#0e6b5c;--bad:#b3261e;--ok:#8a5a00;--good:#0e6b5c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121816;--card:#1a2321;--ink:#eae6da;--mut:#98a39e;--line:#2f3b38;--acc:#4cc2a8;--bad:#ff8a80;--ok:#e8b04a;--good:#4cc2a8;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121816;--card:#1a2321;--ink:#eae6da;--mut:#98a39e;--line:#2f3b38;--acc:#4cc2a8;--bad:#ff8a80;--ok:#e8b04a;--good:#4cc2a8;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:0 auto;padding:20px 14px 60px}
+h1{font:600 30px/1.1 Fraunces,Georgia,serif;margin:0 0 4px}h2{font:600 20px Fraunces,Georgia,serif;margin:26px 0 10px}
+.sub{color:var(--mut);margin:0 0 16px}
+#drop{border:2px dashed var(--acc);border-radius:12px;padding:22px;text-align:center;background:var(--card);cursor:pointer}
+#drop b{color:var(--acc)}#st{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}.chip.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 0}nav button{font:inherit;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.k{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.k small{color:var(--mut);display:block}.k b{font-size:20px}
+.w{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--mut);background:var(--bg);position:sticky;top:0}th:first-child,td:first-child{text-align:left}
+tr.t td{font-weight:600;background:var(--bg)}tr.g td{color:var(--mut);font-style:italic}
+.neg{color:var(--bad)}.pos{color:var(--good)}.tag{padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid currentColor}
+input.c{width:78px;font:inherit;padding:3px 6px;text-align:right;border:1px solid var(--acc);border-radius:6px;background:var(--bg);color:var(--ink)}
+.note{color:var(--mut);font-size:13px;margin:8px 0}.sec{display:none}.sec.on{display:block}#rep{display:none}
+:root{--bg:#f3f5f9;--card:#fff;--ink:#0f1b2d;--mut:#5b6b82;--line:#e2e7f0;--acc:#1f4fd8;--good:#0a7d4f;--bad:#c6281c;--ok:#a15c00;--sh:0 1px 2px rgba(15,27,45,.06),0 4px 14px rgba(15,27,45,.05)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1220;--card:#131c2e;--ink:#e6ebf5;--mut:#8fa0ba;--line:#25324a;--acc:#6b95ff;--good:#3ddc97;--bad:#ff7b72;--ok:#f0b44c;--sh:none}}
+body{font-size:14.5px}main{padding-top:22px}
+.top{display:flex;align-items:center;gap:12px;padding:12px max(16px,calc(50% - 550px));background:#0f1b2d;color:#fff}.top .logo{width:36px;height:36px;border-radius:9px;background:#1f4fd8;display:grid;place-items:center;font-weight:600;font-size:19px}.top b{display:block;font-size:16px;letter-spacing:.2px}.top span{font-size:12.5px;color:#a9b6cc}
+h1{font:600 24px/1.2 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:-.3px}h2{font:600 17px "IBM Plex Sans",system-ui,sans-serif;display:flex;align-items:center;gap:8px;margin:28px 0 12px}h2:before{content:"";width:4px;height:18px;border-radius:2px;background:var(--acc)}
+#drop{display:block;border:1.5px dashed var(--acc);background:color-mix(in srgb,var(--acc) 5%,var(--card));border-radius:14px;padding:26px 18px;transition:.15s}#drop:hover{background:color-mix(in srgb,var(--acc) 10%,var(--card))}#drop b{font-size:16px;color:var(--ink)}#drop .sub{display:block;max-width:560px;margin:6px auto 0;font-size:13px}.up{width:42px;height:42px;margin:0 auto 8px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:20px}
+.chip{background:var(--card)}.chip.on{background:color-mix(in srgb,var(--good) 12%,var(--card));border-color:var(--good);color:var(--good)}.chip.on:before{content:"✓ "}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:18px}.how div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--sh);font-weight:600}.how b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px;margin-right:8px}.how span{display:block;font-weight:400;color:var(--mut);font-size:13px;margin:4px 0 0 32px}
+nav{display:inline-flex;background:var(--line);padding:4px;border-radius:11px;gap:2px}nav button{border:0;background:transparent;color:var(--mut);padding:8px 16px;font-weight:500}nav button.on{background:var(--card);color:var(--acc);box-shadow:var(--sh);font-weight:600}
+.kp{gap:12px}.k{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:12px 14px;box-shadow:var(--sh)}.k:nth-child(2){border-left-color:var(--good)}.k:nth-child(3){border-left-color:var(--ok)}.k:nth-child(4){border-left-color:var(--mut)}.k:nth-child(5){border-left-color:var(--bad)}.k small{font-size:12px;text-transform:uppercase;letter-spacing:.5px}.k b{font-size:22px;font-weight:600}
+.w{border-radius:12px;box-shadow:var(--sh);max-height:75vh}th{font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;padding:10px;border-bottom:1px solid var(--line);z-index:2}td{padding:9px 10px}tbody tr:hover td,tr:hover>td{background:color-mix(in srgb,var(--acc) 5%,var(--card))}tr:nth-child(even)>td{background:color-mix(in srgb,var(--mut) 4%,var(--card))}tr.t td{background:color-mix(in srgb,var(--acc) 9%,var(--card))!important;font-weight:600}td:first-child{font-weight:500}th:first-child,td:first-child{position:sticky;left:0;background:inherit;z-index:1}th:first-child{z-index:3;background:var(--bg)}
+.tag{background:color-mix(in srgb,currentColor 11%,transparent);border:0;padding:3px 10px}input.c{border-color:var(--line);background:var(--card)}input.c:focus{outline:2px solid var(--acc);border-color:var(--acc)}
+.vw{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0 0;font-size:13px;color:var(--mut)}.vw button{font:inherit;font-weight:600;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.vw button.on{background:var(--acc);border-color:var(--acc);color:#fff}input.c.p{width:140px;text-align:left}.acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}.acts button{font:inherit;font-weight:600;padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:var(--sh)}.acts button.pri{background:var(--acc);border-color:var(--acc);color:#fff}.acts .note{margin:0}.po{display:none}@media print{.po{display:block;margin:6px 0 10px;color:#000;font-size:12px}tr{break-inside:avoid}h2{break-after:avoid}}
+@media print{.w,.k,tr>td,tr.t td{background:#fff!important;box-shadow:none;max-height:none}.top{background:#fff;color:#000;border-bottom:2px solid #000}.top *{color:#000!important}.how{display:none}th{background:#eee!important;color:#000}
+#drop,#st,nav,.noprint{display:none}.sec{display:block!important}body{background:#fff;color:#000}main{padding:0}.w{overflow:visible}table{font-size:10px}th{position:static}input.c{border:0;background:none;width:auto}}
+</style></head><body><header class="top"><div class="logo">A</div><div><b>Akaya Amazon P&amp;L Analyzer</b><span>Amazon India · P&amp;L · SKU profit · Payments · Ads</span></div></header><main>
+<h1>Monthly profit report</h1>
+<p class="sub">Upload your Amazon files, enter cost per unit, and get a print-ready report.</p>
+<label id="drop" class="noprint"><input id="f" type="file" multiple accept=".csv" hidden>
+<div class="up">↑</div><b>Choose your CSV files</b><br><span class="sub">Transaction report · Business report · Ads “Products” report · Cost / SKU-map sheet (optional) — select all together, the tool detects each one.</span></label>
+<div id="st"><span class="chip" id="s1">Transaction</span><span class="chip" id="s2">Business report</span><span class="chip" id="s3">Ads report</span></div>
+<div id="how" class="how"><div><b>1</b>Upload files<span>Transaction, Business and Ads reports together</span></div><div><b>2</b>Add cost per unit<span>In the SKU profit tab, saved on your device</span></div><div><b>3</b>Read and export<span>P&amp;L, best and worst SKUs, pending payments, ads</span></div></div>
+<div id="rep">
+<nav><button data-t="a" class="on">P&amp;L</button><button data-t="b">SKU profit</button><button data-t="c">Payments</button><button data-t="d">Ads &amp; traffic</button></nav>
+<div class="acts noprint"><button class="pri" id="pr">🖨 Print report</button><button id="dl">⬇ Download Excel</button><span class="note" id="msg">Print includes P&amp;L, SKU profit, payments and ads. In the print dialog choose “Save as PDF” for a PDF.</span></div><div class="po" id="po"></div>
+<div class="vw noprint"><span>Report by:</span><button data-v="child" class="on">Child SKU</button><button data-v="parent">Parent SKU</button><span>(applies to SKU profit and Ads tabs)</span></div>
+<div id="kp" class="kp"></div>
+<section class="sec on" id="a"></section><section class="sec" id="b"></section><section class="sec" id="c"></section><section class="sec" id="d"></section>
+</div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),n=x=>{x=parseFloat(String(x??'').replace(/[₹,%\s]/g,''));return isNaN(x)?0:x};
+const inr=v=>(v<0?'−':'')+'₹'+Math.abs(Math.round(v)).toLocaleString('en-IN'),num=v=>Math.round(v).toLocaleString('en-IN'),pc=v=>isFinite(v)?(v*100).toFixed(1)+'%':'–';
+const cl=v=>v<0?'neg':'pos';
+const S={tx:null,biz:null,ads:null,cost:{},map:{},view:'child'};
+try{S.cost=JSON.parse(localStorage.getItem('cost')||'{}');S.map=JSON.parse(localStorage.getItem('map')||'{}')}catch(e){}
+const parse=(t,k)=>{const L=t.replace(/^\uFEFF/,'').split(/\r?\n/);const i=k?L.findIndex(l=>l.startsWith(k)):0;return Papa.parse(L.slice(Math.max(i,0)).join('\n'),{header:true,skipEmptyLines:true}).data};
+$('#f').onchange=async e=>{for(const f of e.target.files){const t=await f.text();
+ if(t.includes('"date/time"')){S.tx=parse(t,'"date/time"')}
+ else if(t.includes('(Child) ASIN')){S.biz=parse(t)}
+ else if(t.includes('ROAS')&&t.includes('Impressions')){S.ads=parse(t)}
+ else{const r=parse(t),k=Object.keys(r[0]||{}),sk=k.find(x=>/child/i.test(x))||k.find(x=>/sku/i.test(x)&&!/parent/i.test(x)),ck=k.find(x=>/cost/i.test(x)),pk=k.find(x=>/parent/i.test(x));if(sk){r.forEach(x=>{if(ck&&x[ck]!=='')S.cost[x[sk]]=n(x[ck]);if(pk&&x[pk])S.map[x[sk]]=x[pk].trim()});save()}}}
+ render()};
+const save=()=>{try{localStorage.setItem('cost',JSON.stringify(S.cost));localStorage.setItem('map',JSON.stringify(S.map))}catch(e){}};
+document.querySelectorAll('.vw button').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;document.querySelectorAll('.vw button').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.sec').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.t).classList.add('on')});
+function tbl(h,rows,foot){return`<div class="w"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')}${foot||''}</table></div>`}
+$('#pr').onclick=()=>window.print();
+const aoa=el=>[...el.querySelectorAll('tr')].map(tr=>[...tr.cells].map(c=>{const i=c.querySelector('input'),t=(i?i.value:c.textContent).trim(),m=t.replace(/[₹,]/g,'').replace('−','-');return /^-?\d+(\.\d+)?$/.test(m)?+m:t}));
+const kps=el=>[...el.querySelectorAll('.k')].map(k=>[k.querySelector('small').textContent,k.querySelector('b').textContent]);
+$('#dl').onclick=()=>{try{const wb=XLSX.utils.book_new(),add=(nm,rows)=>rows.length&&XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),nm),pt=$('#c table'),ad=$('#d table');
+ add('Summary',kps($('#kp')));add('P&L',aoa($('#a table')));add(S.view==='parent'?'Parent SKU profit':'Child SKU profit',aoa($('#b table')));add('Payments',[...kps($('#c')),[],...(pt?aoa(pt):[])]);ad&&add('Ads & Traffic',aoa(ad));
+ XLSX.writeFile(wb,'Akaya_Amazon_PnL_Report.xlsx')}catch(e){$('#msg').textContent='Download failed: '+e.message}};
+const grp=(R,B)=>{const m={};R.forEach(r=>{const k=S.map[r.sku]||r.sku,p=m[k]??={sku:k,n:0,units:0,ru:0,net:0,fees:0,adsp:0,cogs:0,profit:0,a:{imp:0,clk:0,sp:0,ord:0,sl:0}};p.n++;['units','ru','net','fees','adsp','cogs','profit'].forEach(f=>p[f]+=r[f]);for(const f in p.a)p.a[f]+=r.a[f];if(B[r.sku]){p.b??={ses:0,u:0,s:0};for(const f in p.b)p.b[f]+=B[r.sku][f]}});return Object.values(m).sort((x,y)=>y.profit-x.profit)};
+function calc(){
+ const sk={},g=k=>sk[k]??={sku:k,units:0,ru:0,sales:0,ref:0,promo:0,sell:0,fba:0,otf:0,ship:0};
+ const od={},ships=[];let ads=0,oth=0,pay=0,gst=0,tcs=0,reimb=0,subs=0;const ref={n:0,v:0};
+ for(const r of S.tx){const ty=r.type,tot=n(r.total),k=r.Sku,oid=r['order id'];
+  if(ty==='Order'||ty==='Refund'){const s=g(k),q=n(r.quantity),ps=n(r['product sales'])+n(r['shipping credits']);
+   if(ty==='Order'){s.units+=q;s.sales+=ps;const o=od[oid]??={sk:{},rel:0,def:0,d:r['date/time'],rd:r['Transaction Release Date'],st:'Released'};o.sk[k]=(o.sk[k]||0)+n(r['product sales']);if(r['Transaction Status']==='Deferred'){o.def+=tot;o.st='Deferred'}else o.rel+=tot}
+   else{s.ru+=q;s.ref+=ps;ref.n++;ref.v+=tot}
+   s.promo+=n(r['promotional rebates']);s.sell+=n(r['selling fees']);s.fba+=n(r['fba fees']);s.otf+=n(r['other transaction fees']);
+   gst+=n(r['Total sales tax liable(GST before adjusting TCS)']);tcs+=n(r['TCS-CGST'])+n(r['TCS-SGST'])+n(r['TCS-IGST'])+n(r['TDS (Section 194-O)'])}
+  else if(ty==='Shipping Services')ships.push(r);
+  else if(ty==='Service Fee'){/advertis/i.test(r.description)?ads+=tot:subs+=tot}
+  else if(ty==='Transfer')pay+=tot;
+  else{oth+=tot;if(ty==='Reimbursements')reimb+=tot}}
+ let unal=0;for(const r of ships){const t=n(r.total),o=od[r['order id']];if(!o){unal+=t;continue}
+  const ks=Object.keys(o.sk),sm=ks.reduce((a,x)=>a+Math.abs(o.sk[x]),0)||1;ks.forEach(x=>g(x).ship+=t*(sm?Math.abs(o.sk[x])/sm:1/ks.length))}
+ const A={};(S.ads||[]).forEach(r=>{const p=r.Products||'',k=p.slice(p.indexOf('-')+1);A[k]={imp:n(r.Impressions),clk:n(r.Clicks),sp:n(r['Spend(INR)']),ord:n(r.Orders),sl:n(r['Sales(INR)'])}});
+ const B={};(S.biz||[]).forEach(r=>{const b=B[r.SKU]??={ses:0,u:0,s:0};b.ses+=n(r['Sessions - Total']);b.u+=n(r['Units Ordered']);b.s+=n(r['Ordered Product Sales'])});
+ Object.keys(A).forEach(k=>g(k));
+ const R=Object.values(sk).filter(s=>s.sku&&s.sku!=='undefined').map(s=>{const a=A[s.sku]||{imp:0,clk:0,sp:0,ord:0,sl:0},c=S.cost[s.sku]||0,net=s.sales+s.ref+s.promo,cogs=(s.units-s.ru)*c,fees=s.sell+s.fba+s.otf+s.ship;
+  return{...s,a,c,net,fees,cogs,adsp:a.sp,profit:net+fees-a.sp-cogs}});
+ R.sort((x,y)=>y.profit-x.profit);return{R,od,ads,oth,pay,gst,tcs,reimb,subs,unal,ref,A,B}}
+function render(){
+ [['#s1',S.tx],['#s2',S.biz],['#s3',S.ads]].forEach(([i,v])=>$(i).classList.toggle('on',!!v));
+ if(!S.tx)return;$('#rep').style.display='block';$('#how').style.display='none';$('#po').textContent='Report by '+(S.view==='parent'?'Parent SKU':'Child SKU')+' · Generated on '+new Date().toLocaleDateString('en-IN');const D=calc(),R=D.R,T=k=>R.reduce((a,r)=>a+r[k],0);
+ const gross=T('sales'),refd=T('ref'),promo=T('promo'),net=gross+refd+promo,sell=T('sell'),fba=T('fba'),otf=T('otf'),ship=T('ship')+D.unal,cogs=T('cogs');
+ const pre=net+sell+fba+otf+ship+D.ads+D.subs+D.oth,np=pre-cogs;
+ const row=(l,v,c)=>`<tr class="${c||''}"><td>${l}</td><td class="${c==='g'?'':cl(v)}">${inr(v)}</td><td>${net?pc(v/net):''}</td></tr>`;
+ $('#kp').innerHTML=[['Net sales',inr(net)],['Net profit',inr(np),cl(np)],['Margin',pc(np/net),cl(np)],['Units sold',num(T('units')-T('ru'))],['Ad spend',inr(-D.ads)]].map(([a,b,c])=>`<div class="k"><small>${a}</small><b class="${c||''}">${b}</b></div>`).join('');
+ $('#a').innerHTML=`<h2>Profit &amp; loss</h2>`+tbl(['Line','Amount','% of net sales'],[row('Gross sales (product + shipping credit)',gross),row('Refunds',refd),row('Promotions',promo),row('Net sales',net,'t'),row('Selling fees (referral + closing)',sell),row('FBA fees',fba),row('Easy Ship / shipping services',ship),row('Other transaction fees',otf),row('Advertising (billed)',D.ads),row('Subscription &amp; other service fees',D.subs),row('Adjustments &amp; reimbursements',D.oth),row('Profit before product cost',pre,'t'),row('Product cost (COGS)',-cogs),row('Net profit',np,'t'),row('Memo: GST collected (not income)',D.gst,'g'),row('Memo: TCS/TDS (claimable credit)',D.tcs,'g')])+`<p class="note">${cogs?'':'COGS is ₹0 until you enter cost per unit in the SKU profit tab.'} Advertising here is what Amazon actually billed; the SKU tab uses the Ads report spend.</p>`;
+ const tg=r=>r.profit<0?'<span class="tag neg">Loss</span>':r.profit/(r.net||1)>=.15?'<span class="tag pos">Best</span>':'<span class="tag" style="color:var(--ok)">Low margin</span>';
+ const rows=(S.view==='parent'?grp(R,D.B):R).map(r=>`<tr><td>${r.sku}</td>${S.view==='parent'?`<td>${r.n}</td>`:`<td><input class="c p" type="text" value="${S.map[r.sku]||''}" placeholder="Parent SKU" data-p="${r.sku}"></td>`}<td>${num(r.units)}</td><td>${pc(r.ru/r.units)}</td><td>${inr(r.net)}</td><td>${inr(r.fees)}</td><td>${inr(-r.adsp)}</td>${S.view==='parent'?'<td>–</td>':`<td><input class="c" type="number" min="0" step="0.01" value="${r.c||''}" placeholder="cost" data-s="${r.sku}"></td>`}<td>${inr(-r.cogs)}</td><td class="${cl(r.profit)}"><b>${inr(r.profit)}</b></td><td>${pc(r.profit/r.net)}</td><td>${tg(r)}</td></tr>`).join('');
+ $('#b').innerHTML=`<h2>SKU-wise profit</h2><p class="note noprint">In Child SKU view, enter cost per unit (₹) and, if you want, a Parent SKU for each child (leave blank for none). Switch to Parent SKU view above to see grouped results; SKUs without a parent stay as they are. Everything is remembered on this device. For bulk entry, upload a CSV with columns SKU, Parent SKU, Cost (any of them).</p>`+tbl([S.view==='parent'?'Parent SKU':'Child SKU',S.view==='parent'?'Child SKUs':'Parent SKU (type to map)','Units','Return %','Net sales','Amazon fees','Ad spend','Cost / unit','COGS','Net profit','Margin','Verdict'],[rows]);
+ document.querySelectorAll('input.c').forEach(i=>i.onchange=()=>{if(i.dataset.p){const v=i.value.trim();v?S.map[i.dataset.p]=v:delete S.map[i.dataset.p]}else S.cost[i.dataset.s]=n(i.value);save();render();document.querySelector('nav button[data-t=b]').click()});
+ const os=Object.entries(D.od),def=os.filter(([,o])=>o.st==='Deferred'),rl=os.length-def.length,dv=def.reduce((a,[,o])=>a+o.def,0);
+ $('#c').innerHTML=`<h2>Payment status</h2><div class="kp"><div class="k"><small>Orders paid (released)</small><b class="pos">${num(rl)}</b></div><div class="k"><small>Orders not yet received</small><b class="neg">${num(def.length)}</b></div><div class="k"><small>Amount pending</small><b>${inr(dv)}</b></div><div class="k"><small>Paid out to bank</small><b>${inr(-D.pay)}</b></div><div class="k"><small>Refunds</small><b>${num(D.ref.n)} · ${inr(D.ref.v)}</b></div></div><p class="note">Pending = orders Amazon marked “Deferred”; they are paid after the release date (normally after delivery plus the return window).</p>`+tbl(['Order ID','Order date','Expected release','Amount'],def.slice(0,300).map(([id,o])=>`<tr><td>${id}</td><td>${o.d.split(' ').slice(0,3).join(' ')}</td><td>${o.rd.split(' ').slice(0,3).join(' ')}</td><td>${inr(o.def)}</td></tr>`));
+ const ar=(S.view==='parent'?grp(R,D.B):R).filter(r=>r.a.imp||r.a.sp||r.b||D.B[r.sku]).map(r=>{const a=r.a,b=r.b||D.B[r.sku]||{ses:0,u:0,s:0};return`<tr><td>${r.sku}</td><td>${num(a.imp)}</td><td>${num(a.clk)}</td><td>${pc(a.clk/a.imp)}</td><td>${a.clk?inr(a.sp/a.clk):'–'}</td><td>${inr(a.sp)}</td><td>${num(a.ord)}</td><td>${inr(a.sl)}</td><td>${a.sl?pc(a.sp/a.sl):'–'}</td><td>${a.sp?(a.sl/a.sp).toFixed(2):'–'}</td><td>${num(b.ses)}</td><td>${pc(b.u/b.ses)}</td></tr>`}).join('');
+ $('#d').innerHTML=`<h2>Ads &amp; traffic by SKU</h2>`+(S.ads||S.biz?tbl(['SKU','Impressions','Clicks','CTR','CPC','Ad spend','Ad orders','Ad sales','ACOS','ROAS','Sessions','Unit CVR'],[ar]):'<p class="note">Upload the Ads “Products” report and Business report to see this.</p>')+'<p class="note">ACOS = spend ÷ ad sales. ROAS = ad sales ÷ spend. Unit CVR = units ordered ÷ sessions (Business report).</p>'}
+</script></body></html>
